@@ -2,6 +2,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
+import * as bcrypt from "bcrypt";
 
 // Connect Prisma to PostgreSQL
 const adapter = new PrismaPg({
@@ -175,6 +176,33 @@ async function main() {
       },
     });
   }
+
+  // Create a librarian account
+  const librarianEmail = process.env.LIBRARIAN_EMAIL;
+  const librarianPassword = process.env.LIBRARIAN_PASSWORD;
+
+  if (!librarianEmail || !librarianPassword) {
+    throw new Error("Librarian credentials are missing from .env");
+  }
+
+  const hashedPassword = await bcrypt.hash(librarianPassword, 12);
+
+  await prisma.user.upsert({
+    where: { email: librarianEmail },
+    update: {
+      name: "Library Administrator",
+      password: hashedPassword,
+      role: "LIBRARIAN",
+    },
+    create: {
+      name: "Library Administrator",
+      email: librarianEmail,
+      password: hashedPassword,
+      role: "LIBRARIAN",
+    },
+  });
+
+  console.log("Librarian account created/updated successfully!");
 
   console.log("Database seeded successfully!");
   console.log(`Genres added: ${genres.length}`);
