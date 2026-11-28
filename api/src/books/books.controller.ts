@@ -30,7 +30,7 @@ export class BooksController {
     @Query("genreId") genreId?: string,
     @Query("search") search?: string,
     @Query("page", new ParseIntPipe({ optional: true })) page = 1,
-    @Query("limit", new ParseIntPipe({ optional: true })) limit = 10,
+    @Query("limit", new ParseIntPipe({ optional: true })) limit = 20,
   ) {
     return this.booksService.findAll(genreId, search, page, limit);
   }

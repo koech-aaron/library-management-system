@@ -1,14 +1,24 @@
-node_modules/
-generated/
-dist/
 
+# Dependencies
+**/node_modules/
+
+# Generated files and production builds
+**/generated/
+**/dist/
+
+# Environment variables and secrets
 .env
 .env.*
 !**/.env.example
 
+# AI coding assistant files
 .agents/
 .claude/
 .windsurf/
 **/skills-lock.json
 
+# Logs
 *.log
+
+# Windows system files
+desktop.ini

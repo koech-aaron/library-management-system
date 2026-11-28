@@ -33,7 +33,7 @@ export class BooksService {
     genreId?: string,
     search?: string,
     page = 1,
-    limit = 10,
+    limit = 20,
   ) {
     const where = {
       ...(genreId && { genreId }),
