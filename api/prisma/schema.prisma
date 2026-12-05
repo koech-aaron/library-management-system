@@ -15,6 +15,19 @@ enum Role {
   LIBRARIAN
 }
 
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RETURNED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
 // Stores library users
 model User {
   id        String   @id @default(cuid())
@@ -26,6 +39,8 @@ model User {
   updatedAt DateTime @updatedAt
   reviews Review[]
   readingListItems ReadingListItem[]
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
 }
 
 // Stores book genres
@@ -45,6 +60,7 @@ model Book {
   description   String?
   publishedYear Int?
   totalCopies   Int      @default(1)
+  borrowRequests BorrowRequest[]
 
   // Foreign key and relationship to Genre
   genreId       String
@@ -81,4 +97,51 @@ model ReadingListItem {
   book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
 
   @@unique([userId, bookId])
+}
+
+// Stores book borrowing requests
+model BorrowRequest {
+  id         String       @id @default(cuid())
+  userId     String
+  bookId     String
+  status     BorrowStatus @default(PENDING)
+  requestDate DateTime    @default(now())
+  dueDate    DateTime?
+  returnDate DateTime?
+  fineAmount Float        @default(0)
+
+  user User @relation(fields: [userId], references: [id])
+  book Book @relation(fields: [bookId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Stores library spaces available for booking
+model Space {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  description String?
+  capacity    Int
+  bookings    Booking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Stores reservations for library spaces
+model Booking {
+  id        String        @id @default(cuid())
+  userId    String
+  spaceId   String
+  date      DateTime
+  startTime DateTime
+  endTime   DateTime
+  status    BookingStatus @default(PENDING)
+
+  user  User  @relation(fields: [userId], references: [id])
+  space Space @relation(fields: [spaceId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

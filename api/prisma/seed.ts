@@ -177,6 +177,38 @@ async function main() {
     });
   }
 
+  // Create library spaces
+const spaces = [
+  {
+    name: "Main Reading Room",
+    description: "A quiet room for individual reading and studying.",
+    capacity: 30,
+  },
+  {
+    name: "Group Study Room",
+    description: "A room for group discussions and collaborative study.",
+    capacity: 10,
+  },
+  {
+    name: "Computer Lab",
+    description: "A room equipped with computers for research and learning.",
+    capacity: 20,
+  },
+];
+
+for (const space of spaces) {
+  await prisma.space.upsert({
+    where: { name: space.name },
+    update: {
+      description: space.description,
+      capacity: space.capacity,
+    },
+    create: space,
+  });
+}
+
+console.log(`Library spaces added: ${spaces.length}`);
+
   // Create a librarian account
   const librarianEmail = process.env.LIBRARIAN_EMAIL;
   const librarianPassword = process.env.LIBRARIAN_PASSWORD;
