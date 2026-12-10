@@ -1,6 +1,6 @@
 
 import { Link, useNavigate } from 'react-router-dom';
-import { useReadingList } from '../context/ReadingListContext';
+import { useReadingList } from '../context/useReadingList';
 
 function Navbar() {
   const { books } = useReadingList();

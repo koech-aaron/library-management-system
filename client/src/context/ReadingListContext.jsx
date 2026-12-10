@@ -1,12 +1,5 @@
-
-import {
-  createContext,
-  useContext,
-  useReducer,
-  useEffect,
-} from 'react';
-
-const ReadingListContext = createContext();
+import { useReducer, useEffect } from "react";
+import { ReadingListContext } from "./ReadingListContext";
 
 const initialState = {
   books: JSON.parse(localStorage.getItem('readingList')) || [],
@@ -203,8 +196,4 @@ export function ReadingListProvider({ children }) {
       {children}
     </ReadingListContext.Provider>
   );
-}
-
-export function useReadingList() {
-  return useContext(ReadingListContext);
 }
