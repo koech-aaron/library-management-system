@@ -1,28 +1,17 @@
-import { useReducer, useEffect } from "react";
-import { ReadingListContext } from "./ReadingListContext";
+
+import { useReducer, useEffect, useCallback } from 'react';
+import { ReadingListContext } from './ReadingListContext';
 
 const initialState = {
-  books: JSON.parse(localStorage.getItem('readingList')) || [],
+  books: [],
 };
 
 function readingListReducer(state, action) {
   switch (action.type) {
-    case 'ADD_BOOK':
-      if (state.books.some((book) => book.id === action.payload.id)) {
-        return state;
-      }
-
+    case 'REPLACE_LIST':
       return {
         ...state,
-        books: [...state.books, action.payload],
-      };
-
-    case 'REMOVE_BOOK':
-      return {
-        ...state,
-        books: state.books.filter(
-          (book) => book.id !== action.payload
-        ),
+        books: action.payload,
       };
 
     case 'CLEAR_LIST':
@@ -31,19 +20,17 @@ function readingListReducer(state, action) {
         books: [],
       };
 
-    case 'REPLACE_LIST':
-      return {
-        ...state,
-        books: action.payload,
-      };
-
     default:
       return state;
   }
 }
 
-// Convert backend reading-list records into ordinary book objects
+// Backend records contain a nested book property.
 function normalizeBooks(items) {
+  if (!Array.isArray(items)) {
+    return [];
+  }
+
   return items.map((item) => item.book || item);
 }
 
@@ -55,104 +42,66 @@ export function ReadingListProvider({ children }) {
 
   const API_URL = import.meta.env.VITE_API_URL;
 
-  // Keep the reading list saved in localStorage
+  // Load only the reading list belonging to the supplied login token.
+  const loadFromAccount = useCallback(async (token) => {
+    if (!token) {
+      dispatch({ type: 'CLEAR_LIST' });
+      return false;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/reading-list`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Could not load your account reading list.');
+      }
+
+      const result = await response.json();
+
+      dispatch({
+        type: 'REPLACE_LIST',
+        payload: normalizeBooks(result.data || result),
+      });
+
+      return true;
+    } catch (error) {
+      console.error('Reading list loading failed:', error);
+      dispatch({ type: 'CLEAR_LIST' });
+      return false;
+    }
+  }, [API_URL]);
+
+  // Automatically load the current patron's list when the app opens.
   useEffect(() => {
-    localStorage.setItem(
-      'readingList',
-      JSON.stringify(state.books)
-    );
-  }, [state.books]);
+    const token = localStorage.getItem('access_token');
 
-  // Add a book locally and, if logged in, to the account
+    const user = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('user') || 'null');
+      } catch {
+        return null;
+      }
+    })();
+
+    if (token && user?.role === 'PATRON') {
+      loadFromAccount(token);
+    } else {
+      dispatch({ type: 'CLEAR_LIST' });
+    }
+  }, [loadFromAccount]);
+
+  // Add a book to the logged-in user's database reading list.
   const addBook = async (book) => {
-    if (state.books.some((item) => item.id === book.id)) {
-      return;
-    }
-
-    dispatch({ type: 'ADD_BOOK', payload: book });
-
     const token = localStorage.getItem('access_token');
 
-    if (token) {
-      try {
-        const response = await fetch(`${API_URL}/reading-list/merge`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ bookIds: [book.id] }),
-        });
-
-        if (!response.ok) {
-          throw new Error('Could not save book to account');
-        }
-
-        const result = await response.json();
-
-        dispatch({
-          type: 'REPLACE_LIST',
-          payload: normalizeBooks(result),
-        });
-      } catch (error) {
-        console.error('Reading list sync failed:', error);
-      }
+    if (!token) {
+      return false;
     }
-  };
 
-  // Remove a book locally and from the account
-  const removeBook = async (bookId) => {
-    dispatch({ type: 'REMOVE_BOOK', payload: bookId });
-
-    const token = localStorage.getItem('access_token');
-
-    if (token) {
-      try {
-        const response = await fetch(
-          `${API_URL}/reading-list/${encodeURIComponent(bookId)}`,
-          {
-            method: 'DELETE',
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error('Could not remove book from account');
-        }
-      } catch (error) {
-        console.error('Reading list removal failed:', error);
-      }
-    }
-  };
-
-  // Clear the local and account reading lists
-  const clearList = async () => {
-    dispatch({ type: 'CLEAR_LIST' });
-
-    const token = localStorage.getItem('access_token');
-
-    if (token) {
-      try {
-        const response = await fetch(`${API_URL}/reading-list`, {
-          method: 'DELETE',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error('Could not clear account reading list');
-        }
-      } catch (error) {
-        console.error('Reading list clearing failed:', error);
-      }
-    }
-  };
-
-  // Merge guest books into the logged-in user's account
-  const syncWithAccount = async (token) => {
     try {
       const response = await fetch(`${API_URL}/reading-list/merge`, {
         method: 'POST',
@@ -161,26 +110,92 @@ export function ReadingListProvider({ children }) {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          bookIds: state.books.map((book) => book.id),
+          bookIds: [book.id],
         }),
       });
 
       if (!response.ok) {
-        throw new Error('Could not synchronise reading list');
+        throw new Error('Could not save book to your reading list.');
       }
 
       const result = await response.json();
 
       dispatch({
         type: 'REPLACE_LIST',
-        payload: normalizeBooks(result),
+        payload: normalizeBooks(result.data || result),
       });
 
       return true;
     } catch (error) {
-      console.error('Reading list synchronisation failed:', error);
+      console.error('Adding book failed:', error);
       return false;
     }
+  };
+
+  // Remove a book from the logged-in user's list.
+  const removeBook = async (bookId) => {
+    const token = localStorage.getItem('access_token');
+
+    if (!token) {
+      return false;
+    }
+
+    try {
+      const response = await fetch(
+        `${API_URL}/reading-list/${encodeURIComponent(bookId)}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Could not remove book from your reading list.');
+      }
+
+      await loadFromAccount(token);
+      return true;
+    } catch (error) {
+      console.error('Removing book failed:', error);
+      return false;
+    }
+  };
+
+  // Clear the logged-in user's list in the database.
+  const clearList = async () => {
+    const token = localStorage.getItem('access_token');
+
+    if (!token) {
+      dispatch({ type: 'CLEAR_LIST' });
+      return false;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/reading-list`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Could not clear your reading list.');
+      }
+
+      dispatch({ type: 'CLEAR_LIST' });
+      return true;
+    } catch (error) {
+      console.error('Clearing reading list failed:', error);
+      return false;
+    }
+  };
+
+  // Clear only the current browser state during logout.
+  // This does NOT delete books from the user's database account.
+  const clearLocalList = () => {
+    dispatch({ type: 'CLEAR_LIST' });
   };
 
   return (
@@ -190,7 +205,8 @@ export function ReadingListProvider({ children }) {
         addBook,
         removeBook,
         clearList,
-        syncWithAccount,
+        loadFromAccount,
+        clearLocalList,
       }}
     >
       {children}

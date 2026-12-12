@@ -75,6 +75,20 @@ export class BookingsService {
     });
   }
 
+
+async findMine(userId: string) {
+  return this.prisma.booking.findMany({
+    where: { userId },
+    include: {
+      space: true,
+    },
+    orderBy: {
+      date: "desc",
+    },
+  });
+}
+
+
   // Used by librarians to view all bookings.
   async findAll() {
     return this.prisma.booking.findMany({
@@ -93,4 +107,43 @@ export class BookingsService {
       },
     });
   }
+
+
+async updateStatus(id: string, status: BookingStatus) {
+  const booking = await this.prisma.booking.findUnique({
+    where: { id },
+  });
+
+  if (!booking) {
+    throw new NotFoundException("Booking not found.");
+  }
+
+  if (booking.status === BookingStatus.CANCELLED) {
+    throw new BadRequestException(
+      "A cancelled booking cannot be changed.",
+    );
+  }
+
+  if (status === BookingStatus.PENDING) {
+    throw new BadRequestException(
+      "A booking cannot be changed back to pending.",
+    );
+  }
+
+  return this.prisma.booking.update({
+    where: { id },
+    data: { status },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+      space: true,
+    },
+  });
+}
+
 }

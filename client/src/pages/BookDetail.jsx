@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import BookReviews from '../components/BookReviews';
 
 function BookDetail() {
   const { id } = useParams();
@@ -77,12 +78,21 @@ function BookDetail() {
           </div>
 
           <div className="detail-meta">
-            <p><strong>ISBN:</strong> {book.isbn || 'Not available'}</p>
-            <p><strong>Published:</strong> {book.publishedYear || 'Unknown'}</p>
-            <p><strong>Total Copies:</strong> {book.totalCopies ?? 'Not specified'}</p>
+            <p>
+              <strong>ISBN:</strong> {book.isbn || 'Not available'}
+            </p>
+            <p>
+              <strong>Published:</strong> {book.publishedYear || 'Unknown'}
+            </p>
+            <p>
+              <strong>Total Copies:</strong>{' '}
+              {book.totalCopies ?? 'Not specified'}
+            </p>
           </div>
         </div>
       </div>
+
+      <BookReviews bookId={id} />
     </div>
   );
 }

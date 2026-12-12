@@ -3,16 +3,29 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useReadingList } from '../context/useReadingList';
 
 function Navbar() {
-  const { books } = useReadingList();
+  const { clearLocalList } = useReadingList();
   const navigate = useNavigate();
 
   const token = localStorage.getItem('access_token');
-  const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+  const user = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+      return null;
+    }
+  })();
 
   function handleLogout() {
+    // Clear the current user's books from frontend memory.
+    // Their database reading list remains saved.
+    clearLocalList();
+
     localStorage.removeItem('access_token');
     localStorage.removeItem('user');
+
     navigate('/login');
+    window.location.reload();
   }
 
   return (
@@ -23,15 +36,27 @@ function Navbar() {
 
       <div className="navbar-links">
         <Link to="/">Home</Link>
-         {token && <Link to="/book-space">Book a Space</Link>}
-        <span className="reading-list-count">
-          Reading List: {books.length}
-        </span>
+
+        {token && user?.role === 'PATRON' && (
+          <>
+            <Link to="/book-space">Book a Space</Link>
+            <Link to="/my-dashboard">My Dashboard</Link>
+          </>
+        )}
+
+        {token && user?.role === 'LIBRARIAN' && (
+          <Link to="/librarian">Librarian Dashboard</Link>
+        )}
 
         {token ? (
           <>
             <span>Welcome, {user?.name || 'User'}</span>
-            <button onClick={handleLogout} className="logout-button">
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="logout-button"
+            >
               Logout
             </button>
           </>

@@ -1,14 +1,15 @@
 {
   "scripts": {
-    "build": "nest build",
-    "start": "nest start",
-    "start:dev": "nest start --watch",
-    "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main.js",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:cov": "jest --coverage"
-  },
+  "build": "nest build",
+  "start": "nest start",
+  "start:dev": "nest start --watch",
+  "start:debug": "nest start --debug --watch",
+  "start:prod": "node dist/main.js",
+  "test": "jest",
+  "test:watch": "jest --watch",
+  "test:cov": "jest --coverage",
+  "test:e2e": "jest --config ./test/jest-e2e.json"
+},
   "jest": {
     "moduleFileExtensions": [
       "js",
@@ -24,13 +25,16 @@
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.13",
+    "@nestjs/testing": "^12.4.0",
     "@types/bcrypt": "^6.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.6",
     "@types/passport-jwt": "^4.0.1",
+    "@types/supertest": "^6.0.3",
     "dotenv": "^18.0.9",
     "jest": "^30.5.2",
     "prisma": "^7.10.1",
+    "supertest": "^7.1.4",
     "ts-jest": "^29.4.15",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"

@@ -10,7 +10,7 @@ through role-protected features.
 -   **GitHub repository:**
     https://github.com/koech-aaron/library-management-system
 -   **Live frontend:** \[Add the deployed frontend URL\]
--   **Live backend API:** \[Add the deployed backend URL\]
+-   **Live backend API:** https://library-management-api-eg3e.onrender.com
 
 ## Features
 

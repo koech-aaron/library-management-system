@@ -55,6 +55,20 @@ export class BorrowRequestsService {
     });
   }
 
+
+async findMine(userId: string) {
+  return this.prisma.borrowRequest.findMany({
+    where: { userId },
+    include: {
+      book: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+}
+
+
   async findAll() {
     return this.prisma.borrowRequest.findMany({
       include: {

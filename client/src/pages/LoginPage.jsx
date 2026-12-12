@@ -7,7 +7,7 @@ function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const { syncWithAccount } = useReadingList();
+  const { loadFromAccount } = useReadingList();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -40,15 +40,21 @@ function LoginPage() {
         );
       }
 
-      // Save the user's login details
+      // Save the authenticated user's details.
       localStorage.setItem('access_token', result.access_token);
       localStorage.setItem('user', JSON.stringify(result.user));
 
-      // Merge guest reading list with the user's account
-      await syncWithAccount(result.access_token);
+      // Load only this user's reading list.
+      if (result.user?.role === 'PATRON') {
+        await loadFromAccount(result.access_token);
+      }
 
-      // Navigate to homepage
-      navigate('/');
+      // Redirect according to the user's role.
+      if (result.user?.role === 'LIBRARIAN') {
+        navigate('/librarian');
+      } else {
+        navigate('/my-dashboard');
+      }
     } catch (err) {
       setError(err.message || 'Something went wrong.');
     } finally {

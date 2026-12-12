@@ -32,6 +32,13 @@ export class BorrowRequestsController {
     private readonly borrowRequestsService: BorrowRequestsService,
   ) {}
 
+
+@Get("mine")
+findMine(@Req() req: AuthenticatedRequest) {
+  return this.borrowRequestsService.findMine(req.user.userId);
+}
+
+
   @Get()
   @UseGuards(RolesGuard)
   @Roles("LIBRARIAN")

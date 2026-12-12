@@ -5,15 +5,27 @@ import { useReadingList } from '../context/useReadingList';
 function BookCard({ book }) {
   const { books, addBook, removeBook } = useReadingList();
 
+  const token = localStorage.getItem('access_token');
+
+  const user = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+      return null;
+    }
+  })();
+
+  const canManageReadingList = token && user?.role === 'PATRON';
+
   const isInReadingList = books.some(
     (savedBook) => savedBook.id === book.id
   );
 
-  function handleReadingList() {
+  async function handleReadingList() {
     if (isInReadingList) {
-      removeBook(book.id);
+      await removeBook(book.id);
     } else {
-      addBook(book);
+      await addBook(book);
     }
   }
 
@@ -42,15 +54,23 @@ function BookCard({ book }) {
           View Details →
         </Link>
 
-        <button
-          type="button"
-          onClick={handleReadingList}
-          className="reading-list-button"
-        >
-          {isInReadingList
-            ? 'Remove from Reading List'
-            : 'Add to Reading List'}
-        </button>
+        {canManageReadingList && (
+          <button
+            type="button"
+            onClick={handleReadingList}
+            className="reading-list-button"
+          >
+            {isInReadingList
+              ? 'Remove from Reading List'
+              : 'Add to Reading List'}
+          </button>
+        )}
+
+        {!token && (
+          <p>
+            <Link to="/login">Log in</Link> to save this book.
+          </p>
+        )}
       </div>
     </div>
   );
