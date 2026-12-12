@@ -9,7 +9,7 @@ through role-protected features.
 
 -   **GitHub repository:**
     https://github.com/koech-aaron/library-management-system
--   **Live frontend:** \[Add the deployed frontend URL\]
+-   **Live frontend:** https://library-management-system-lovat-eta-40.vercel.app/
 -   **Live backend API:** https://library-management-api-eg3e.onrender.com
 
 ## Features
@@ -174,23 +174,11 @@ CLI configuration for database operations such as migrations. Keep both
 values private and do not commit `.env` files.
 
 ## Screenshots
-
-Add current screenshots of the running application in the
-`docs/screenshots/` directory and update the links below.
-
--   [ ] Home page / book catalogue
--   [ ] Book details and reviews
--   [ ] Login / registration
--   [ ] Patron dashboard and reading list
--   [ ] Borrow request workflow
--   [ ] Space booking form
--   [ ] Librarian dashboard
-
-Example Markdown image:
-
-``` md
-![Book catalogue](docs/screenshots/book-catalogue.png)
-```
+![Homepage Screenshot] (./screenshots/Homepage.png)
+![Bookreviews Screenshot] (./screenshots/BookReviews.png)
+![Login Screenshot] (./screnshots/Login.png)
+![PatronDashboard screenshot] (./screenshots/PatronDashboard.png)
+![Spacebooking screenshot] (./screenshots/SpaceBooking.png)
 
 ## Deployment
 

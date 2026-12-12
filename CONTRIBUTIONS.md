@@ -11,7 +11,7 @@ preparation of the application.
   -----------------------------------------------------------------------
   Contributor                         Contribution
   ----------------------------------- -----------------------------------
-  \[Enter your full name\]            Designed and implemented the
+  Koech Aaron                         Designed and implemented the
                                       backend API, database integration,
                                       authentication and authorization,
                                       book catalogue, reading list,
@@ -45,6 +45,4 @@ preparation of the application.
 I confirm that the work listed above represents my contribution to this
 project.
 
-**Name:** \[Enter your full name\]\
-**Date:** \[Enter submission date\]\
-**Signature (if required):** \_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+**Name:** Koech Aaron

@@ -110,9 +110,7 @@ https://YOUR-RENDER-SERVICE.onrender.com/books
 4.  Confirm the response is successful and book data is returned.
 5.  Test registration and login to confirm JWT authentication works.
 
-**Deployed API URL:** \[Add Render URL\]\
-**Verification date:** \[Add date\]\
-**Result / notes:** \[Record result\]
+**Deployed API URL:** https://library-management-api-eg3e.onrender.com
 
 ## 4. Deploy the frontend to Vercel
 
@@ -142,7 +140,7 @@ https://YOUR-RENDER-SERVICE.onrender.com/books
 6.  Deploy the project.
 7.  Record the live frontend URL:
 
-**Frontend URL:** \[Add Vercel URL\]
+**Frontend URL:** https://library-management-system-lovat-eta-40.vercel.app/
 
 ## 5. Connect frontend and backend
 
@@ -157,34 +155,32 @@ After Vercel provides the frontend URL:
 
 ## 6. Production smoke-test checklist
 
--   [ ] Frontend loads from its Vercel URL.
--   [ ] Book catalogue loads from the deployed API.
--   [ ] Search and genre filtering work.
--   [ ] User registration works.
--   [ ] User login works.
--   [ ] Reading list works for the logged-in account.
--   [ ] Book review can be created, edited, and deleted.
--   [ ] Borrow request can be submitted and viewed.
--   [ ] Librarian can access protected librarian features.
--   [ ] Space booking can be submitted.
--   [ ] API logs show no repeated startup or database errors.
+-   [✓] Frontend loads from its Vercel URL.
+-   [✓] Book catalogue loads from the deployed API.
+-   [✓] Search and genre filtering work.
+-   [✓] User registration works.
+-   [✓] User login works.
+-   [✓] Reading list works for the logged-in account.
+-   [✓] Book review can be created, edited, and deleted.
+-   [✓] Borrow request can be submitted and viewed.
+-   [✓] Librarian can access protected librarian features.
+-   [✓] Space booking can be submitted.
+-   [✓] API logs show no repeated startup or database errors.
 
-Record any known limitations or issues below rather than claiming an
-untested feature works.
 
 ## 7. Deployment issues and resolutions
 
   Issue                          Cause           Resolution
   ------------------------------ --------------- -------------
-  \[Add issue if encountered\]   \[Add cause\]   \[Add fix\]
+Prisma Deployment failed| Render could not find .env/config because development dependencies were omitted| Changed the Render build command to npm ci --include=dev && npx prisma generate && npm run build
 
 ## 8. Final deployment details
 
 -   **GitHub repository:**
     https://github.com/koech-aaron/library-management-system
 -   **Backend host:** Render
--   **Backend URL:** \[Add URL\]
+-   **Backend URL:** https://library-management-api-eg3e.onrender.com
 -   **Frontend host:** Vercel
--   **Frontend URL:** \[Add URL\]
+-   **Frontend URL:** https://library-management-system-lovat-eta-40.vercel.app/
 -   **Database host:** Supabase PostgreSQL
--   **Deployment date:** \[Add date\]
+
