@@ -1,252 +1,203 @@
 # Library Management System
 
-## Project Overview
+A web-based library management system that helps patrons discover books,
+manage personal reading lists, request book loans, book library spaces,
+and review books. Librarians can manage borrowing and booking workflows
+through role-protected features.
 
-The Library Management System is a full-stack web application designed to support library operations and allow patrons to browse and explore books in a digital catalogue.
+## Project links
 
-The application consists of a NestJS backend, a PostgreSQL database managed using Prisma ORM, and a React frontend built with Vite.
+-   **GitHub repository:**
+    https://github.com/koech-aaron/library-management-system
+-   **Live frontend:** \[Add the deployed frontend URL\]
+-   **Live backend API:** \[Add the deployed backend URL\]
 
-The system provides book and genre management functionality, user authentication, and a responsive interface for browsing, searching, filtering and viewing book details.
+## Features
 
-## Technologies Used
+### Patron features
 
-### Backend
-- Node.js
-- TypeScript
-- NestJS
-- Prisma ORM 7
-- PostgreSQL
-- Supabase
-- JWT Authentication
+-   Browse the library book catalogue.
+-   Search, filter, and sort books.
+-   View individual book details.
+-   Register and log in securely.
+-   Maintain an account-based reading list.
+-   Submit and track book borrowing requests.
+-   Book available library spaces.
+-   Submit, edit, and delete book reviews with star ratings.
+-   View personal borrowing and booking information.
 
-### Frontend
-- React
-- Vite
-- JavaScript (JSX)
-- React Router DOM
-- CSS
+### Librarian features
 
-## Project Structure
+-   Access librarian-protected dashboard functionality.
+-   View borrowing requests.
+-   Approve or reject borrowing requests.
+-   Process book returns and calculate overdue fines.
+-   View library space bookings.
 
-```text
+### Additional system features
+
+-   JWT-based authentication.
+-   Role-based access control for patrons and librarians.
+-   PostgreSQL database hosted on Supabase.
+-   Prevention of overlapping space bookings.
+-   Prevention of duplicate reviews by the same user for the same book.
+
+## Technology stack
+
+  Area                    Technology
+  ----------------------- ------------------------------------
+  Frontend                React, Vite, JavaScript
+  Routing                 React Router
+  Backend                 NestJS, TypeScript
+  ORM / database access   Prisma
+  Database                PostgreSQL (Supabase)
+  Authentication          JWT, Passport, bcrypt
+  Validation              class-validator, class-transformer
+  Testing                 Jest, Supertest
+  Version control         Git and GitHub
+  Deployment              Render (API), Vercel (frontend)
+
+## Repository structure
+
+``` text
 library-management-system/
-│
-├── api/
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   └── seed.ts
-│   ├── src/
-│   ├── package.json
-│   └── .env
-│
-├── client/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── .env
-│   └── package.json
-│
-├── docs/
-└── README.md
+├── api/       # NestJS backend and Prisma schema/migrations
+├── client/    # React + Vite frontend
+├── docs/      # Project documentation and screenshots
+├── README.md
+├── DEPLOYMENT.md
+└── CONTRIBUTIONS.md
 ```
 
-## Backend Features
+## Local setup
 
-- REST API developed using NestJS.
-- Database operations handled using Prisma ORM.
-- PostgreSQL database hosted on Supabase.
-- User registration and login.
-- JWT-based authentication.
-- Role-based access control for patrons and librarians.
-- Book management and retrieval.
-- Genre management.
-- Book filtering, searching and pagination.
+### Requirements
 
-## Frontend Features
-
-The React frontend provides a user-friendly interface for browsing the library catalogue.
-
-Implemented features include:
-
-- Responsive book catalogue displaying available books.
-- Individual book cards showing titles, authors, publication years and genres.
-- Book details page displaying additional information, including ISBN and available copies.
-- Genre-based filtering.
-- Live book searching by title and author.
-- Debounced search input to reduce unnecessary API requests.
-- Sorting books alphabetically by title or author.
-- Loading, error and empty-result states.
-- Skeleton loading placeholders while book data is being retrieved.
-- Navigation between the catalogue and individual book detail pages using React Router.
-
-## Database Models
-
-The database uses PostgreSQL and includes the following main entities:
-
-- **User:** Stores user information, email addresses, passwords and assigned roles.
-- **Genre:** Stores book categories.
-- **Book:** Stores book information and references its genre.
-- **Review:** Stores book reviews associated with users and books.
-
-The Role enum defines two user roles:
-
-- PATRON
-- LIBRARIAN
-
-## Schema Decisions
-
-The Book model references Genre through a foreign key (`genreId`) instead of embedding genre information directly into each book.
-
-This design creates a one-to-many relationship: one genre can have many books, while each book belongs to one genre.
-
-Using a separate Genre table avoids data duplication, improves consistency and makes it easier to update or manage book categories. It also allows PostgreSQL to enforce referential integrity through foreign-key constraints.
-
-The system also uses relational associations between users, books and reviews to maintain data consistency.
-
-## Database Setup
+-   Node.js and npm
+-   Git
+-   A PostgreSQL database (the project uses Supabase)
+-   A code editor such as Visual Studio Code
 
 ### 1. Clone the repository
 
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+``` bash
+git clone https://github.com/koech-aaron/library-management-system.git
 cd library-management-system
 ```
 
-### 2. Install backend dependencies
+### 2. Configure the backend
 
-```bash
+``` bash
 cd api
 npm install
 ```
 
-### 3. Configure environment variables
+Create an `api/.env` file. Add the connection strings and JWT secret
+supplied by your database and project configuration. Do not commit this
+file.
 
-Create or update the `api/.env` file with the required database connection details and application configuration.
-
-The environment file should contain the necessary variables, including:
-
-- DATABASE_URL
-- DIRECT_URL
-- JWT_SECRET
-- LIBRARIAN_EMAIL
-- LIBRARIAN_PASSWORD
-
-Use your own database credentials and secure application secrets. Do not commit the `.env` file.
-
-### 4. Apply database migrations
-
-```bash
-npx prisma migrate dev
+``` env
+DATABASE_URL="your-pooled-postgresql-connection-string"
+DIRECT_URL="your-direct-postgresql-connection-string"
+JWT_SECRET="your-long-random-secret"
 ```
 
-### 5. Generate the Prisma Client
+Generate the Prisma client and apply existing migrations:
 
-```bash
+``` bash
 npx prisma generate
+npx prisma migrate deploy
 ```
 
-### 6. Seed the database
+If setting up a fresh development database and the project seed is
+required, configure `LIBRARIAN_EMAIL` and `LIBRARIAN_PASSWORD` in the
+local environment, then run the seed command configured in
+`prisma.config.ts`:
 
-```bash
+``` bash
 npx prisma db seed
 ```
 
-The seed script creates the initial genres, sample books and librarian account. It uses upsert operations to avoid recreating existing records with the same unique identifiers.
+Start the backend:
 
-## Frontend Setup
-
-### 1. Navigate to the client directory
-
-From the project root:
-
-```bash
-cd client
-```
-
-### 2. Install frontend dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure the frontend environment
-
-Create a `.env` file inside the `client` directory:
-
-```env
-VITE_API_URL=http://localhost:3000
-```
-
-This variable specifies the URL of the NestJS backend API.
-
-### 4. Start the frontend development server
-
-```bash
-npm run dev
-```
-
-The Vite development server will normally be available at:
-
-```text
-http://localhost:5173
-```
-
-## Running the Backend
-
-Open a separate terminal, navigate to the `api` directory and run:
-
-```bash
+``` bash
 npm run start:dev
 ```
 
-The NestJS backend will normally run at:
+The API uses port `3000` by default unless `PORT` is set.
 
-```text
-http://localhost:3000
+### 3. Configure the frontend
+
+Open a second terminal:
+
+``` bash
+cd client
+npm install
 ```
 
-Both the backend and frontend development servers must be running for the application to operate correctly.
+Create `client/.env` with the backend base URL:
 
-## Building the Frontend
+``` env
+VITE_API_URL=http://localhost:3000
+```
 
-To generate an optimized production build, navigate to the `client` directory and run:
+Start the frontend:
 
-```bash
+``` bash
+npm run dev
+```
+
+Vite displays the local frontend address in the terminal, normally
+`http://localhost:5173`.
+
+### 4. Build and lint checks
+
+From `api/`:
+
+``` bash
+npm run build
+npm test -- --runInBand
+```
+
+From `client/`:
+
+``` bash
+npm run lint
 npm run build
 ```
 
-The generated production files are placed in the `client/dist` directory.
+## Database configuration
 
-## Seed Data
+The application uses PostgreSQL through Prisma. `DATABASE_URL` is used
+by the running NestJS application. `DIRECT_URL` is used by the Prisma
+CLI configuration for database operations such as migrations. Keep both
+values private and do not commit `.env` files.
 
-The initial database seed contains:
+## Screenshots
 
-- 4 genres:
-  - Fiction
-  - Science
-  - Technology
-  - History
-- 16 sample books.
-- A librarian account configured through environment variables.
+Add current screenshots of the running application in the
+`docs/screenshots/` directory and update the links below.
 
-## Prisma Service
+-   [ ] Home page / book catalogue
+-   [ ] Book details and reviews
+-   [ ] Login / registration
+-   [ ] Patron dashboard and reading list
+-   [ ] Borrow request workflow
+-   [ ] Space booking form
+-   [ ] Librarian dashboard
 
-The PrismaService integrates Prisma Client with NestJS and manages database connections through NestJS lifecycle hooks.
+Example Markdown image:
 
-It provides database access to application services while maintaining a centralized approach to database connectivity.
+``` md
+![Book catalogue](docs/screenshots/book-catalogue.png)
+```
 
-## Prisma ORM vs Document Databases
+## Deployment
 
-Prisma works well with relational databases such as PostgreSQL because it provides structured models, relationships, migrations and foreign-key constraints.
+Deployment instructions, environment variables, migration steps, and
+troubleshooting notes are documented in [DEPLOYMENT.md](DEPLOYMENT.md).
 
-A document database such as MongoDB stores data in flexible document structures, making it useful when records have varying fields or nested data.
+## Author
 
-For this library system, Prisma with PostgreSQL is suitable because books, genres, users and reviews have clear relationships and benefit from relational data integrity.
-
-## Conclusion
-
-The Library Management System combines a structured relational database, a RESTful backend API and a responsive React frontend.
-
-The application demonstrates the use of modern web development technologies, database relationships, authentication, API integration and interactive frontend functionality to support digital library operations.
+**Project type:** Software Engineering Capstone\
+**Contributor:** See [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
